@@ -5,11 +5,11 @@
 <h1 align="center">Zoom Toggle</h1>
 
 <p align="center">
-  Switch between <strong>100%</strong> and <strong>110%</strong> page zoom in Chrome with one click.
+  Switch between <strong>100%</strong> and <strong>110%</strong> page zoom across all Chrome tabs with one click.
 </p>
 
 <p align="center">
-  <a href="./manifest.json"><img src="https://img.shields.io/badge/version-1.0-2563eb" alt="Version 1.0"></a>
+  <a href="./manifest.json"><img src="https://img.shields.io/badge/version-1.1-2563eb" alt="Version 1.1"></a>
   <img src="https://img.shields.io/badge/Chrome-Manifest_V3-188038" alt="Chrome Manifest V3">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-475569" alt="GNU GPL v3"></a>
 </p>
@@ -29,17 +29,7 @@
 
 ## How it works
 
-Click the icon or use the shortcut. Both follow the same rule:
-
-| Current zoom | After one toggle |
-| --- | --- |
-| 100% | 110% |
-| 110% | 100% |
-| Any other standard level | 110% |
-
-For example, starting at 125%, two clicks take you to 110% and then 100%, not back to 125%.
-
-Chrome may share zoom across tabs on the same site. Some browser pages restrict zoom changes.
+On installation, all open tabs in all Chrome windows switch to **110%**. Click the icon or use the shortcut to switch them all to **100%**, then again for **110%**. The extension remembers your selection across restarts and applies it when pages finish loading. This can override manual site zoom changes. Chrome restricts zoom on some browser pages.
 
 ## Keyboard shortcuts
 
@@ -52,7 +42,7 @@ To change, assign, or remove the shortcut, open `chrome://extensions/shortcuts`.
 
 ## Privacy
 
-Zoom Toggle works offline and requests no additional permissions. The extension
+Zoom Toggle works offline and uses local storage to remember your zoom selection. The extension
 does not collect personal data, run analytics, or make network requests.
 
 ## License

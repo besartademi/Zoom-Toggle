@@ -1,37 +1,38 @@
-function nextZoom(current) {
-  return Math.abs(current - 1.1) < 0.01 ? 1 : 1.1;
+async function selectedZoom() {
+  const { zoom } = await chrome.storage.local.get({ zoom: 1.1 });
+  return zoom;
 }
 
-chrome.action.onClicked.addListener(async ({ id }) => {
-  if (id == null) return;
-  try {
-    const current = await chrome.tabs.getZoom(id);
-    await chrome.tabs.setZoom(id, nextZoom(current));
-  } catch (error) {
-    console.warn("Could not change zoom on this page:", error);
-  }
-});
-
-async function refreshTitle(tabId) {
+async function applyZoom(tabId, zoom) {
   if (tabId == null) return;
   try {
-    const zoom = await chrome.tabs.getZoom(tabId);
-    const target = Math.round(nextZoom(zoom) * 100);
-    await chrome.action.setTitle({ tabId, title: `Zoom to ${target}%` });
+    if (Math.abs(await chrome.tabs.getZoom(tabId) - zoom) > 0.001) {
+      await chrome.tabs.setZoom(tabId, zoom);
+    }
   } catch {
-    // The tab may have closed while Chrome was reading its zoom.
+    // Chrome restricts some pages, and tabs can close during navigation.
   }
 }
 
-async function refreshActiveTabs() {
-  const tabs = await chrome.tabs.query({ active: true });
-  await Promise.all(tabs.map(({ id }) => refreshTitle(id)));
+async function updateAllTabs() {
+  const zoom = await selectedZoom();
+  await chrome.action.setTitle({
+    title: `Zoom all tabs to ${zoom === 1.1 ? 100 : 110}%`,
+  });
+  const tabs = await chrome.tabs.query({});
+  await Promise.all(tabs.map(tab => applyZoom(tab.id, zoom)));
 }
 
-chrome.runtime.onInstalled.addListener(refreshActiveTabs);
-chrome.runtime.onStartup.addListener(refreshActiveTabs);
-chrome.tabs.onActivated.addListener(({ tabId }) => refreshTitle(tabId));
-chrome.tabs.onZoomChange.addListener(({ tabId }) => refreshTitle(tabId));
-chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
-  if (tab.active && change.status === "complete") refreshTitle(tabId);
+chrome.action.onClicked.addListener(async () => {
+  const zoom = await selectedZoom();
+  await chrome.storage.local.set({ zoom: zoom === 1.1 ? 1 : 1.1 });
+  await updateAllTabs();
+});
+
+chrome.runtime.onInstalled.addListener(updateAllTabs);
+chrome.runtime.onStartup.addListener(updateAllTabs);
+chrome.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (change.status === "complete") {
+    await applyZoom(tabId, await selectedZoom());
+  }
 });
