@@ -20,7 +20,11 @@
 - Hover over the icon to see the next zoom level.
 - Use a customizable keyboard shortcut to keep your hands on the keyboard.
 
-## Install locally
+## Install
+
+[Get Zoom Toggle on the Chrome Web Store](https://chromewebstore.google.com/detail/zoom-toggle/dobimkcobhljhkbgjggfkdjfljgbkheg)
+
+### Install locally
 
 1. Clone this repository or download and extract the ZIP. No build step is needed.
 2. Open `chrome://extensions` and enable **Developer mode**.
